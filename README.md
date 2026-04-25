@@ -10,13 +10,6 @@ duplicates across filesystem boundaries.
 **Entity / instance IRI base:** `http://semanticdesk.top/entity#` (prefix `sdtopent`)  
 **Version (schema):** 0.2.0
 
-## Relation to the file indexer
-
-The Rust indexer
-([graviola-filesystem-metadata-extractor](https://github.com/gravio-la/) / workspace
-`metadata-extraction/rust-analyzer`) produces RDF triples that conform to this model.
-The ingestion architecture and triple-store configuration are documented in
-`.cursor/rules/semanticdesktop-overall-vision.mdc` in the indexer workspace.
 
 ## Layout
 
