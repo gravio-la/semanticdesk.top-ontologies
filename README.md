@@ -24,7 +24,7 @@ duplicates across filesystem boundaries.
 | `queries/competency-questions.rq` | Main CQ1 query (dedup) |
 | `queries/cq1-` … `cq4-*.rq` | Full competency set: cross-realm, perceptual, removable-only, access stream |
 | `generated/` | Produced by `make generate` (OWL, SHACL, JSON Schema) |
-| `docs/` | HTML from `make document` (pylode) |
+| `docs/` | Self-contained HTML from `make document` (Widoco) |
 | `tests/validate.sh` | pyshacl: data + SHACL + ontology graph |
 
 ## Prefixes (core)
@@ -43,15 +43,15 @@ their URIs as first-class `slot_uri` for new slots—aligning with the overall v
 
 ```bash
 nix develop   # from gravio-la/linkml-ontology-development-template
-make all      # generate + SHACL-validate + pylode HTML docs
+make all      # generate + SHACL-validate + Widoco HTML docs
 ```
 
 | Target | Description |
 |--------|-------------|
-| `make generate` | `onto-generate` → `generated/owl/`, `shacl/`, etc. |
+| `make generate` | `gen-project` / `gen-shacl` → `generated/owl/`, `shacl/`, etc. |
 | `make validate` | pyshacl on `data/sample-instances.ttl` |
-| `make document` | `gen-doc` (LinkML) → `docs/*.md` with `index.md` |
-| `make serve-docs` | `python3 -m http.server` in `docs/` (browse `index.md` as static file) |
+| `make document` | Widoco → `docs/` (self-contained HTML, WebVOWL; uses `onto-document` or `widoco` from Nix, else Docker) |
+| `make serve-docs` | `make document` then `python3 -m http.server` on port 8080 — open `http://127.0.0.1:8080` (e.g. `index-en.html`) |
 | `make deploy` | `onto-deploy` to `ENDPOINT` (default Virtuoso CRUD) – set graph IRIs in Makefile |
 | `make clean` | Remove `generated/`, `docs/` |
 

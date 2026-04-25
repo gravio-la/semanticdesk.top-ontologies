@@ -1,8 +1,11 @@
 # Ontology project — generate, validate, deploy, document
 # Requires: nix develop (or a venv with linkml, pylode, pyshacl on PATH)
+# Widoco: use onto-document (ontology-toolkit) or widoco from the dev shell, else Docker
 SCHEMA ?= src/schema.yaml
 OUTDIR ?= generated
 DOCSDIR ?= docs
+WIDOCO_VERSION ?= v1.4.25
+OWL_FILE := $(OUTDIR)/owl/$(basename $(notdir $(SCHEMA)) .yaml).owl.ttl
 ENDPOINT ?= http://localhost:8890/sparql-graph-crud
 GRAPH_ONTO := https://semanticdesk.top/ontology/
 GRAPH_SHACL := https://semanticdesk.top/ontology/shacl
@@ -30,11 +33,21 @@ deploy: generate
 		echo "onto-deploy not found; load OWL/SHACL manually (e.g. curl SPARQL Graph Store protocol)."; \
 	fi
 
-# LinkML markdown datadict (see docs/index.md). For OWL-based HTML, use optional pylode/widoco on the generated OWL.
+# WIDOCO: HTML + WebVOWL from generated OWL (see https://dgarijo.github.io/Widoco/ )
 document: generate
-	@command -v gen-doc >/dev/null 2>&1 || (echo "Run: nix develop  # (gen-doc from linkml)"; false)
 	rm -rf $(DOCSDIR) && mkdir -p $(DOCSDIR)
-	gen-doc -d $(DOCSDIR) $(SCHEMA)
+	@if command -v onto-document >/dev/null 2>&1; then \
+		onto-document $(SCHEMA) --output-dir $(DOCSDIR) --format widoco; \
+	elif command -v widoco >/dev/null 2>&1; then \
+		widoco -ontFile $(OWL_FILE) -outFolder $(DOCSDIR) -rewriteAll -webVowl -lang en; \
+	else \
+		docker run --rm \
+			-v "$$(pwd)/$(OWL_FILE):/data/input.owl:ro" \
+			-v "$$(pwd)/$(DOCSDIR):/data/docs" \
+			ghcr.io/dgarijo/widoco:$(WIDOCO_VERSION) \
+			-ontFile /data/input.owl -outFolder /data/docs \
+			-rewriteAll -webVowl -lang en; \
+	fi
 
 serve-docs: document
 	python3 -m http.server 8080 --directory $(DOCSDIR) &
