@@ -1,0 +1,247 @@
+# Core ingestion model — Artifact, Manifestation, Realm, Hash, ScanRun, ExtractionEvent.
+id: https://semanticdesk.top/ontology/core
+name: core
+version: 0.2.0
+
+license: https://creativecommons.org/licenses/by/4.0/
+
+description: |
+  URI minting conventions (not enforced in SHACL):
+  - sdtopent:artifact/{primary_content_sha256}
+  - sdtopent:manifestation/{hash(realm_id + normalized_path)}
+  - sdtopent:realm/{stable-realm-uuid-or-hostname}
+  - sdtopent:scanrun/{uuid}
+  - sdtopent:hash/{algorithm}/{scope}/{value}
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  rdf: http://www.w3.org/1999/02/22-rdf-syntax-ns#
+  rdfs: http://www.w3.org/2000/01/rdf-schema#
+  owl: http://www.w3.org/2002/07/owl#
+  xsd: http://www.w3.org/2001/XMLSchema#
+  dcterms: http://purl.org/dc/terms/
+  nfo: http://www.semanticdesktop.org/ontologies/2007/03/22/nfo/
+  nie: http://www.semanticdesktop.org/ontologies/2007/01/19/nie#
+  prov: http://www.w3.org/ns/prov#
+  sdtop: http://semanticdesk.top/ontology#
+  sdtopent: http://semanticdesk.top/entity#
+  wgs: http://www.w3.org/2003/01/geo/wgs84_pos#
+
+default_prefix: sdtop
+default_range: string
+
+imports:
+  - linkml:types
+  - types
+  - metadata
+
+classes:
+  Artifact:
+    description: |
+      Stable identity of a content payload, independent of any specific storage location or realm.
+      An Artifact is identified primarily by its content hash; all paths it appears at are
+      Manifestations. Media metadata (EXIF, ID3, etc.) is carried as mixin slots on the Artifact.
+    class_uri: sdtop:Artifact
+    exact_mappings:
+      - nfo:FileDataObject
+    mixins:
+      - ImageMetadata
+      - AudioMetadata
+      - DocumentMetadata
+    slots:
+      - id
+      - hasHash
+      - hasManifestation
+      - mostRecentExtraction
+
+  Hash:
+    class_uri: sdtop:Hash
+    description: |
+      A single content fingerprint or similarity vector produced by one algorithm over one scope
+      of a file's bytestream. An Artifact may carry multiple Hash nodes (e.g. SHA-256 for exact
+      identity, pHash for perceptual similarity, BLAKE3 for content-only comparison).
+    slots:
+      - id
+      - hashAlgorithm
+      - hashScope
+      - hashValue
+      - hashRegion
+
+  Manifestation:
+    class_uri: sdtop:Manifestation
+    exact_mappings:
+      - nie:DataObject
+    description: |
+      One occurrence of an Artifact at a specific path within a specific Realm. A single Artifact
+      may have Manifestations on a local device, a NAS, and a cloud volume simultaneously.
+    slots:
+      - id
+      - manifestationOf
+      - inRealm
+      - filePath
+      - accessTime
+      - creationTime
+      - modificationTime
+      - sizeBytes
+
+  Realm:
+    class_uri: sdtop:Realm
+    description: |
+      Logical access or deployment boundary that groups one or more mount points under a single
+      administrative identity (e.g. a local workstation, a NAS, a Nextcloud instance).
+    slots:
+      - id
+      - realmType
+      - realmName
+      - realmIdentifier
+      - hasMountPoint
+
+  MountPoint:
+    class_uri: sdtop:MountPoint
+    description: OS-level mount point belonging to a Realm.
+    slots:
+      - id
+      - source
+      - target
+      - filesystemType
+      - options
+      - capacity
+      - vendorModel
+
+  ScanRun:
+    class_uri: sdtop:ScanRun
+    description: |
+      A single invocation of the ingestion engine over a root set of paths. Carries timing,
+      mode (oneshot / daemon-scheduled / daemon-signaled), and scope information.
+    slots:
+      - id
+      - scanStartTime
+      - scanEndTime
+      - scanDirectory
+      - absoluteParentScanDirectory
+      - absoluteScanDirectory
+      - scanRoot
+      - scannerVersion
+      - scannerHost
+      - scanMode
+
+  ExtractionEvent:
+    class_uri: sdtop:ExtractionEvent
+    description: |
+      Join record capturing which Manifestation was observed, which Artifact content was identified,
+      and which ScanRun produced the record. One ExtractionEvent is created per Manifestation per
+      ScanRun; the most recent is linked from the Artifact via `mostRecentExtraction`.
+    slots:
+      - id
+      - extractionTime
+      - scanRun
+      - manifestation
+      - artifact
+      - extractedBy
+
+slots:
+  id:
+    description: IRI of the resource (entities under sdtopent, schema terms under sdtop).
+    identifier: true
+    range: string
+
+  hasHash:
+    range: Hash
+    multivalued: true
+  hasManifestation:
+    range: Manifestation
+    multivalued: true
+  mostRecentExtraction:
+    range: ExtractionEvent
+    slot_uri: sdtop:mostRecentExtraction
+
+  hashAlgorithm:
+    range: HashAlgorithm
+  hashScope:
+    range: HashScope
+  hashValue:
+    range: string
+  hashRegion:
+    description: Optional region descriptor for partial hashes (e.g. byte range or named section).
+    range: string
+
+  manifestationOf:
+    range: Artifact
+  inRealm:
+    range: Realm
+  hasMountPoint:
+    range: MountPoint
+    multivalued: true
+  filePath:
+    range: string
+  accessTime:
+    range: datetime
+  creationTime:
+    range: datetime
+  modificationTime:
+    range: datetime
+  sizeBytes:
+    range: integer
+    minimum_value: 0
+
+  realmType:
+    range: RealmType
+  realmName:
+    range: string
+  realmIdentifier:
+    description: Stable identifier for this Realm (UUID for local devices, hostname for Nextcloud, etc.).
+    range: string
+
+  source:
+    range: string
+  target:
+    range: string
+  filesystemType:
+    range: string
+  options:
+    range: string
+  capacity:
+    range: integer
+  vendorModel:
+    range: string
+
+  scanStartTime:
+    range: datetime
+  scanEndTime:
+    range: datetime
+  scanDirectory:
+    range: string
+    multivalued: true
+  absoluteParentScanDirectory:
+    range: string
+  absoluteScanDirectory:
+    range: string
+  scanRoot:
+    range: string
+  scannerVersion:
+    range: string
+  scannerHost:
+    range: string
+  scanMode:
+    range: ScanMode
+
+  extractionTime:
+    description: When this extraction record was produced.
+    range: datetime
+  scanRun:
+    range: ScanRun
+    slot_uri: sdtop:scanRun
+  manifestation:
+    description: The Manifestation observed during this extraction.
+    range: Manifestation
+    slot_uri: sdtop:manifestation
+  artifact:
+    description: The Artifact whose content was identified during this extraction.
+    range: Artifact
+    slot_uri: sdtop:artifact
+  extractedBy:
+    description: Name of the plugin or extractor that produced this record (e.g. exif, id3).
+    range: string
+    slot_uri: sdtop:extractedBy
+    broad_mappings:
+      - prov:used

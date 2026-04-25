@@ -1,0 +1,94 @@
+# eBPF and OS-level process access events — vocabulary for kernel-observed file access,
+# process identity, and inferred activity context.
+id: https://semanticdesk.top/ontology/access
+name: access
+version: 0.2.0
+
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  rdf: http://www.w3.org/1999/02/22-rdf-syntax-ns#
+  rdfs: http://www.w3.org/2000/01/rdf-schema#
+  owl: http://www.w3.org/2002/07/owl#
+  xsd: http://www.w3.org/2001/XMLSchema#
+  sdtop: http://semanticdesk.top/ontology#
+  prov: http://www.w3.org/ns/prov#
+
+default_prefix: sdtop
+default_range: string
+
+imports:
+  - linkml:types
+  - types
+  - metadata
+  - core
+
+classes:
+  Process:
+    class_uri: sdtop:Process
+    description: |
+      OS process that performed an access. `processExecutable` may point at an `Artifact` for the on-disk binary.
+    slots:
+      - id
+      - processName
+      - processCommandLine
+      - processPid
+      - processExecutable
+
+  AccessEvent:
+    class_uri: sdtop:AccessEvent
+    description: A single kernel-observed (or similar) access to a Manifestation.
+    slots:
+      - id
+      - accessTimestamp
+      - accessType
+      - touched
+      - byProcess
+      - duringContext
+
+  Context:
+    class_uri: sdtop:Context
+    description: Inferred or calendar-bound context (rehearsal, travel, etc.) — time + optional geo.
+    mixins:
+      - GeoLocated
+    slots:
+      - id
+      - contextName
+      - contextStartTime
+      - contextEndTime
+      - contextSignals
+
+slots:
+  processName:
+    range: string
+  processCommandLine:
+    range: string
+  processPid:
+    range: integer
+  processExecutable:
+    range: Artifact
+  accessTimestamp:
+    range: datetime
+  accessType:
+    range: AccessType
+  touched:
+    range: Manifestation
+    description: The Manifestation (path + realm) the kernel event refers to.
+    slot_uri: sdtop:touched
+  byProcess:
+    range: Process
+    slot_uri: sdtop:byProcess
+  duringContext:
+    range: Context
+  contextName:
+    range: string
+  contextStartTime:
+    range: datetime
+  contextEndTime:
+    range: datetime
+  contextSignals:
+    range: string
+    multivalued: true
+    description: |
+      Opaque or semi-typed hints (e.g. calendar UIDs, WiFi SSID) — refine in a later version.

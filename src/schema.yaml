@@ -1,56 +1,43 @@
-# LinkML schema — replace with your domain model
-# See https://linkml.io/linkml/schemas/intro.html
-
-id: https://example.org/my-ontology
-name: my-ontology
-title: My Ontology
+# semanticdesk.top — umbrella LinkML schema
+# Domain classes live in: types, metadata, core, access
+id: https://semanticdesk.top/ontology
+name: schema
+title: semanticdesk.top file-ingestion and access ontology
 description: |
-  Example LinkML schema for ontology engineering.
-  Define classes, slots, and enums; then run `make generate` to produce OWL, SHACL, JSON Schema.
+  Canonical data model for the semanticdesk.top personal semantic data fabric: stable
+  Artifacts, per-realm Manifestations, multi-hash similarity, and process-level
+  AccessEvent / Context. See `src/core.yaml` for URI-minting conventions and the
+  project README for the overall ingestion vision.
+license: https://creativecommons.org/licenses/by/4.0/
+version: 0.2.0
 
-version: 0.1.0
+default_prefix: sdtop
+default_range: string
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  example: https://example.org/my-ontology/
   rdf: http://www.w3.org/1999/02/22-rdf-syntax-ns#
   rdfs: http://www.w3.org/2000/01/rdf-schema#
   owl: http://www.w3.org/2002/07/owl#
-
-default_prefix: example
-default_range: string
+  xsd: http://www.w3.org/2001/XMLSchema#
+  dcterms: http://purl.org/dc/terms/
+  dce: http://purl.org/dc/elements/1.1/
+  vann: http://purl.org/vocab/vann/
+  nfo: http://www.semanticdesktop.org/ontologies/2007/03/22/nfo/
+  nie: http://www.semanticdesktop.org/ontologies/2007/01/19/nie#
+  nmm: http://www.semanticdesktop.org/ontologies/2009/02/19/nmm/
+  nco: http://www.semanticdesktop.org/ontologies/2007/03/22/nco#
+  nao: http://www.semanticdesktop.org/ontologies/2007/08/15/nao/
+  wgs: http://www.w3.org/2003/01/geo/wgs84_pos#
+  geo: http://www.opengis.net/ont/geosparql#
+  prov: http://www.w3.org/ns/prov#
+  foaf: http://xmlns.com/foaf/0.1/
+  sdtop: http://semanticdesk.top/ontology#
+  sdtopent: http://semanticdesk.top/entity#
 
 imports:
   - linkml:types
-
-classes:
-  NamedThing:
-    description: A generic entity with a name
-    attributes:
-      id:
-        identifier: true
-        range: string
-      name:
-        required: true
-        range: string
-      description:
-        range: string
-
-  Person:
-    is_a: NamedThing
-    description: A person
-    attributes:
-      email:
-        range: string
-        pattern: "^[^@]+@[^@]+\\.[^@]+$"
-
-  Organization:
-    is_a: NamedThing
-    description: An organization
-
-enums:
-  Status:
-    permissible_values:
-      draft:
-      published:
-      retired:
+  - types
+  - metadata
+  - core
+  - access

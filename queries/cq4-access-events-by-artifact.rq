@@ -1,0 +1,14 @@
+# CQ4 — Access events touching any manifestation of a given artifact, ordered by time
+PREFIX sdtop: <http://semanticdesk.top/ontology#>
+# Parameter: bind ?focusArtifact in an outer VALUES or sub-select for application use
+SELECT ?access ?ts ?m ?path ?realm
+WHERE {
+  VALUES ?focusArtifact { <https://example.org/sample/art-photo> }
+  ?access a sdtop:AccessEvent .
+  ?access sdtop:accessTimestamp ?ts .
+  ?access sdtop:touched ?m .
+  ?m sdtop:filePath ?path .
+  ?m sdtop:manifestationOf ?focusArtifact .
+  OPTIONAL { ?m sdtop:inRealm ?realm . }
+}
+ORDER BY ?ts

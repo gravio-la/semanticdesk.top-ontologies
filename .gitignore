@@ -1,1 +1,4 @@
 .venv
+# Build artifacts (re-create with: nix develop -c make all)
+generated/
+docs/

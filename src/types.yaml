@@ -1,0 +1,82 @@
+# Shared enums and scalar aliases for the semanticdesk.top LinkML project.
+# Imported by: metadata, core, access; umbrella schema re-imports.
+id: https://semanticdesk.top/ontology/types
+name: types
+version: 0.2.0
+
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  rdf: http://www.w3.org/1999/02/22-rdf-syntax-ns#
+  rdfs: http://www.w3.org/2000/01/rdf-schema#
+  owl: http://www.w3.org/2002/07/owl#
+  xsd: http://www.w3.org/2001/XMLSchema#
+  dcterms: http://purl.org/dc/terms/
+  sdtop: http://semanticdesk.top/ontology#
+
+default_prefix: sdtop
+default_range: string
+
+imports:
+  - linkml:types
+
+enums:
+  HashAlgorithm:
+    description: Content identity or similarity function used for a Hash node.
+    # Slash-terminated base avoids invalid double-fragment IRIs in OWL (e.g. …/ontology#HashAlgorithm#X).
+    enum_uri: http://semanticdesk.top/ontology/HashAlgorithm/
+    permissible_values:
+      SHA256: {}
+      XXH3: {}
+      BLAKE3: {}
+      pHash: {}
+      dHash: {}
+      MD5: {}
+      CRC32: {}
+      # Future optional algorithm labels use exact strings in hashValue/annotations.
+
+  HashScope:
+    description: What part of a file a hash is computed over; enables multi-hash per Artifact.
+    enum_uri: http://semanticdesk.top/ontology/HashScope/
+    permissible_values:
+      Full:
+        description: Entire bytestream.
+      ContentOnly:
+        description: e.g. pixel buffer without EXIF; PDF text/structure without embedded annotations.
+      Perceptual:
+        description: pHash/dHash style near-duplicate (non-cryptographic).
+      Partial:
+        description: e.g. representative region; requires hashRegion for disambiguation.
+
+  RealmType:
+    description: Logical sharing or deployment boundary; drives federation and backup rules.
+    enum_uri: http://semanticdesk.top/ontology/RealmType/
+    permissible_values:
+      LocalDevice: {}
+      RemovableMedia: {}
+      NAS: {}
+      NextcloudInstance: {}
+      TeamFolder: {}
+      Other: {}
+
+  ScanMode:
+    description: How a ScanRun was produced (ingestion engine mode).
+    enum_uri: http://semanticdesk.top/ontology/ScanMode/
+    permissible_values:
+      Oneshot: {}
+      DaemonScheduled: {}
+      DaemonSignaled: {}
+      Manual: {}
+
+  AccessType:
+    description: eBPF or audit rough classification of a process touching a file.
+    enum_uri: http://semanticdesk.top/ontology/AccessType/
+    permissible_values:
+      Read: {}
+      Write: {}
+      Map: {}
+      Delete: {}
+      Move: {}
+      Open: {}
+      Other: {}

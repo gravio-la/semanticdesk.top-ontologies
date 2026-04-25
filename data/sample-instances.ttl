@@ -1,18 +1,176 @@
-@prefix example: <https://example.org/my-ontology/> .
+# Sample instances for SHACL + QA (synthetic, not production data)
+# Note: gen-shacl expects a literal `sdtop:id` per class (LinkML identifier); in production
+#       the subject IRI is authoritative and this slot can be omitted by emitters that
+#       opt out of strict SHACL — see README.
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sdtop: <http://semanticdesk.top/ontology#> .
+@prefix sdtopent: <http://semanticdesk.top/entity#> .
+@prefix ex: <https://example.org/sample/> .
 
-example:person-1 a example:Person ;
-    rdfs:label "Alice" ;
-    example:name "Alice" ;
-    example:email "alice@example.org" .
+# --- Realms: workstation vs removable SD (cross-filesystem use case) ---
+sdtopent:realm-nas-home a sdtop:Realm ;
+    sdtop:id "http://semanticdesk.top/entity#realm-nas-home" ;
+    rdfs:label "NixOS workstation (home zfs)"@en ;
+    sdtop:realmType "LocalDevice" ;
+    sdtop:realmName "workstation" ;
+    sdtop:realmIdentifier "uuid:6ba7b810-9dad-11d1-80b4-00c04fd430c8" ;
+    sdtop:hasMountPoint sdtopent:mp-zroot-home .
 
-example:person-2 a example:Person ;
-    rdfs:label "Bob" ;
-    example:name "Bob" ;
-    example:email "bob@example.org" .
+sdtopent:realm-sd-photo a sdtop:Realm ;
+    sdtop:id "http://semanticdesk.top/entity#realm-sd-photo" ;
+    rdfs:label "SD card in camera"@en ;
+    sdtop:realmType "RemovableMedia" ;
+    sdtop:realmName "SAMSUNG-SD" ;
+    sdtop:realmIdentifier "dev:/dev/mmcblk0p1" ;
+    sdtop:hasMountPoint sdtopent:mp-sd-photos .
 
-example:org-1 a example:Organization ;
-    rdfs:label "Example Corp" ;
-    example:name "Example Corp" ;
-    example:description "A sample organization" .
+sdtopent:mp-zroot-home a sdtop:MountPoint ;
+    sdtop:id "http://semanticdesk.top/entity#mp-zroot-home" ;
+    sdtop:source "/dev/zroot/home" ;
+    sdtop:target "/home/user" ;
+    sdtop:filesystemType "zfs" ;
+    sdtop:options "defaults" ;
+    sdtop:capacity 4000000000000 ;
+    sdtop:vendorModel "local" .
+
+sdtopent:mp-sd-photos a sdtop:MountPoint ;
+    sdtop:id "http://semanticdesk.top/entity#mp-sd-photos" ;
+    sdtop:source "/dev/mmcblk0p1" ;
+    sdtop:target "/run/media/user/SD" ;
+    sdtop:filesystemType "exfat" ;
+    sdtop:options "uid=1000" ;
+    sdtop:capacity 64000000000 ;
+    sdtop:vendorModel "SAMSUNG" .
+
+# --- One Artifact, two Manifestations (same file copied to NAS + on SD) ---
+ex:art-photo a sdtop:Artifact ;
+    sdtop:id "https://example.org/sample/art-photo" ;
+    rdfs:label "Artifact a1 (same content on two realms)"@en ;
+    sdtop:hasHash ex:hash-sha256-a1, ex:hash-phash-near1 ;
+    sdtop:hasManifestation ex:manif-nas, ex:manif-sd ;
+    sdtop:cameraModel "PENTAX K-1" ;
+    sdtop:photoDate "2019-07-20T10:00:00"^^xsd:dateTime ;
+    sdtop:mostRecentExtraction ex:ex1 .
+
+ex:art-dup-approx a sdtop:Artifact ;
+    sdtop:id "https://example.org/sample/art-dup-approx" ;
+    rdfs:label "Near-duplicate of a1 (different lossy export)"@en ;
+    sdtop:hasHash ex:hash-sha256-different, ex:hash-phash-same-near1 ;
+    sdtop:hasManifestation ex:manif-approx-only .
+
+# Hash nodes
+ex:hash-sha256-a1 a sdtop:Hash ;
+    sdtop:id "https://example.org/sample/hash-sha256-a1" ;
+    sdtop:hashAlgorithm "SHA256" ;
+    sdtop:hashScope "Full" ;
+    sdtop:hashValue "1111111111111111111111111111111111111111111111111111111111111111" .
+
+ex:hash-sha256-different a sdtop:Hash ;
+    sdtop:id "https://example.org/sample/hash-sha256-different" ;
+    sdtop:hashAlgorithm "SHA256" ;
+    sdtop:hashScope "Full" ;
+    sdtop:hashValue "2222222222222222222222222222222222222222222222222222222222222222" .
+
+ex:hash-phash-near1 a sdtop:Hash ;
+    sdtop:id "https://example.org/sample/hash-phash-near1" ;
+    sdtop:hashAlgorithm "pHash" ;
+    sdtop:hashScope "Perceptual" ;
+    sdtop:hashValue "0x0badcafef00d" .
+
+ex:hash-phash-same-near1 a sdtop:Hash ;
+    sdtop:id "https://example.org/sample/hash-phash-same-near1" ;
+    sdtop:hashAlgorithm "pHash" ;
+    sdtop:hashScope "Perceptual" ;
+    sdtop:hashValue "0x0badcafef00d" .
+
+# Manifestations
+ex:manif-nas a sdtop:Manifestation ;
+    sdtop:id "https://example.org/sample/manif-nas" ;
+    sdtop:manifestationOf ex:art-photo ;
+    sdtop:inRealm sdtopent:realm-nas-home ;
+    sdtop:filePath "/home/user/Photos/2019/IMG_0001.PEF" ;
+    sdtop:accessTime "2025-04-20T10:00:00"^^xsd:dateTime ;
+    sdtop:creationTime "2019-07-20T10:00:00"^^xsd:dateTime ;
+    sdtop:modificationTime "2020-01-10T12:00:00"^^xsd:dateTime ;
+    sdtop:sizeBytes 4500000 .
+
+ex:manif-sd a sdtop:Manifestation ;
+    sdtop:id "https://example.org/sample/manif-sd" ;
+    sdtop:manifestationOf ex:art-photo ;
+    sdtop:inRealm sdtopent:realm-sd-photo ;
+    sdtop:filePath "/DCIM/101CANON/IMG_0001.PEF" ;
+    sdtop:accessTime "2024-12-25T15:00:00"^^xsd:dateTime ;
+    sdtop:creationTime "2019-07-20T10:00:00"^^xsd:dateTime ;
+    sdtop:modificationTime "2019-07-20T10:00:00"^^xsd:dateTime ;
+    sdtop:sizeBytes 4500000 .
+
+ex:manif-approx-only a sdtop:Manifestation ;
+    sdtop:id "https://example.org/sample/manif-approx-only" ;
+    sdtop:manifestationOf ex:art-dup-approx ;
+    sdtop:inRealm sdtopent:realm-sd-photo ;
+    sdtop:filePath "/DCIM/101CANON/IMG_0001_recompressed.jpg" ;
+    sdtop:accessTime "2024-12-25T16:00:00"^^xsd:dateTime ;
+    sdtop:creationTime "2020-01-10T12:00:00"^^xsd:dateTime ;
+    sdtop:modificationTime "2020-01-10T12:00:00"^^xsd:dateTime ;
+    sdtop:sizeBytes 1200000 .
+
+# Daemon-scheduled scan run
+ex:scan-daemon-1 a sdtop:ScanRun ;
+    sdtop:id "https://example.org/sample/scan-daemon-1" ;
+    sdtop:scanStartTime "2025-04-25T02:00:00"^^xsd:dateTime ;
+    sdtop:scanEndTime "2025-04-25T04:00:00"^^xsd:dateTime ;
+    sdtop:scanDirectory "/home/user/Photos" ;
+    sdtop:scanRoot "/home/user" ;
+    sdtop:absoluteScanDirectory "/home/user/Photos" ;
+    sdtop:absoluteParentScanDirectory "/home/user" ;
+    sdtop:scannerVersion "graviola-filesystem-metadata-extractor-0.2.0" ;
+    sdtop:scannerHost "my-nixos" ;
+    sdtop:scanMode "DaemonScheduled" .
+
+# Extraction event
+ex:ex1 a sdtop:ExtractionEvent ;
+    sdtop:id "https://example.org/sample/ex1" ;
+    sdtop:extractionTime "2025-04-25T03:00:00"^^xsd:dateTime ;
+    sdtop:scanRun ex:scan-daemon-1 ;
+    sdtop:manifestation ex:manif-nas ;
+    sdtop:artifact ex:art-photo ;
+    sdtop:extractedBy "exif" .
+
+# Access (eBPF stub)
+ex:art-digikam-bin a sdtop:Artifact ;
+    sdtop:id "https://example.org/sample/art-digikam-bin" ;
+    rdfs:label "digikam executable (synthetic id for sample)"@en ;
+    sdtop:hasHash ex:hash-digikam-sha256 .
+
+ex:hash-digikam-sha256 a sdtop:Hash ;
+    sdtop:id "https://example.org/sample/hash-digikam-sha256" ;
+    sdtop:hashAlgorithm "SHA256" ;
+    sdtop:hashScope "Full" ;
+    sdtop:hashValue "abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890" .
+
+ex:proc-digikam a sdtop:Process ;
+    sdtop:id "https://example.org/sample/proc-digikam" ;
+    sdtop:processName "digikam" ;
+    sdtop:processCommandLine "/usr/bin/digikam" ;
+    sdtop:processPid 4242 ;
+    sdtop:processExecutable ex:art-digikam-bin .
+
+# Plain xsd:string for SHACL (no @lang on string-constrained properties)
+ex:ctx-rehearsal a sdtop:Context ;
+    sdtop:id "https://example.org/sample/ctx-rehearsal" ;
+    sdtop:contextName "Orchestra rehearsal week" ;
+    sdtop:contextStartTime "2025-04-20T00:00:00"^^xsd:dateTime ;
+    sdtop:contextEndTime "2025-04-27T00:00:00"^^xsd:dateTime ;
+    sdtop:contextSignals "calendar-uid:rehearsal-2025-17" ;
+    sdtop:latitude 51.05 ;
+    sdtop:longitude 13.74 .
+
+ex:ae1 a sdtop:AccessEvent ;
+    sdtop:id "https://example.org/sample/ae1" ;
+    sdtop:accessTimestamp "2025-04-25T12:34:56"^^xsd:dateTime ;
+    sdtop:accessType "Read" ;
+    sdtop:touched ex:manif-nas ;
+    sdtop:byProcess ex:proc-digikam ;
+    sdtop:duringContext ex:ctx-rehearsal .

@@ -1,0 +1,123 @@
+# Media metadata mixins and geo coordinates.
+id: https://semanticdesk.top/ontology/metadata
+name: metadata
+version: 0.2.0
+
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  rdf: http://www.w3.org/1999/02/22-rdf-syntax-ns#
+  rdfs: http://www.w3.org/2000/01/rdf-schema#
+  owl: http://www.w3.org/2002/07/owl#
+  xsd: http://www.w3.org/2001/XMLSchema#
+  wgs: http://www.w3.org/2003/01/geo/wgs84_pos#
+  geo: http://www.opengis.net/ont/geosparql#
+  nfo: http://www.semanticdesktop.org/ontologies/2007/03/22/nfo/
+  nmm: http://www.semanticdesktop.org/ontologies/2009/02/19/nmm/
+  sdtop: http://semanticdesk.top/ontology#
+
+default_prefix: sdtop
+default_range: string
+
+imports:
+  - linkml:types
+  - types
+
+classes:
+  GeoLocated:
+    description: WGS84 decimal coordinates with optional GeoSPARQL WKT geometry.
+    mixin: true
+    class_uri: sdtop:GeoLocated
+    narrow_mappings:
+      - wgs:SpatialThing
+    mixins: []
+    slots:
+      - latitude
+      - longitude
+      - altitude
+      - wktGeometry
+
+  ImageMetadata:
+    description: EXIF/XMP image metadata fields. Applied as a mixin on Artifact.
+    mixin: true
+    narrow_mappings:
+      - nfo:Image
+      - nmm:Photo
+    mixins:
+      - GeoLocated
+    slots:
+      - cameraModel
+      - photoDate
+      - gpsCoordinates
+
+  AudioMetadata:
+    description: ID3 and related audio tag fields. Applied as a mixin on Artifact.
+    mixin: true
+    narrow_mappings:
+      - nmm:MusicPiece
+    slots:
+      - audioTitle
+      - audioArtist
+      - audioAlbum
+      - audioAlbumArtist
+      - audioComposer
+      - audioYear
+      - audioGenre
+      - audioComment
+      - audioDuration
+      - audioTrackNumber
+      - audioTotalTracks
+      - audioDiscNumber
+      - audioTotalDiscs
+
+  DocumentMetadata:
+    description: |
+      Document metadata for PDF and office formats (Grobid, pdfminer, etc.).
+      Minimal set; extended by dedicated extraction plugins.
+    mixin: true
+    slots:
+      - documentTitle
+      - documentAuthor
+      - pageCount
+
+slots:
+  latitude:
+    range: decimal
+    slot_uri: wgs:lat
+  longitude:
+    range: decimal
+    slot_uri: wgs:long
+  altitude:
+    range: float
+    slot_uri: sdtop:altitude
+  wktGeometry:
+    description: GeoSPARQL WKT literal; typed geo:wktLiteral in RDF.
+    range: string
+    slot_uri: sdtop:wktGeometry
+  cameraModel:
+    range: string
+    slot_uri: sdtop:cameraModel
+  photoDate:
+    range: datetime
+    slot_uri: sdtop:photoDate
+  gpsCoordinates:
+    description: Raw GPS coordinate string as extracted from EXIF (companion to decimal lat/long slots).
+    range: string
+    slot_uri: sdtop:gpsCoordinates
+  audioTitle: { range: string, slot_uri: sdtop:audioTitle }
+  audioArtist: { range: string, slot_uri: sdtop:audioArtist }
+  audioAlbum: { range: string, slot_uri: sdtop:audioAlbum }
+  audioAlbumArtist: { range: string, slot_uri: sdtop:audioAlbumArtist }
+  audioComposer: { range: string, slot_uri: sdtop:audioComposer }
+  audioYear: { range: string, slot_uri: sdtop:audioYear }
+  audioGenre: { range: string, slot_uri: sdtop:audioGenre }
+  audioComment: { range: string, slot_uri: sdtop:audioComment }
+  audioDuration: { range: string, slot_uri: sdtop:audioDuration }
+  audioTrackNumber: { range: string, slot_uri: sdtop:audioTrackNumber }
+  audioTotalTracks: { range: string, slot_uri: sdtop:audioTotalTracks }
+  audioDiscNumber: { range: string, slot_uri: sdtop:audioDiscNumber }
+  audioTotalDiscs: { range: string, slot_uri: sdtop:audioTotalDiscs }
+  documentTitle: { range: string, slot_uri: sdtop:documentTitle }
+  documentAuthor: { range: string, slot_uri: sdtop:documentAuthor }
+  pageCount: { range: integer, minimum_value: 0, slot_uri: sdtop:pageCount }

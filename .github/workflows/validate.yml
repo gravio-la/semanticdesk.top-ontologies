@@ -1,0 +1,29 @@
+# Validate LinkML + SHACL; portable without Nix (pip + venv) for GitHub runners.
+name: validate-ontology
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  all:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tooling
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install "linkml>=1.10.0" pyshacl
+          # onto-generate from ontology-toolkit is optional; Makefile uses linkml gen-*
+
+      - name: make all
+        run: |
+          export PATH="$GITHUB_WORKSPACE/.venv/bin:$PATH"
+          chmod +x tests/validate.sh
+          make all

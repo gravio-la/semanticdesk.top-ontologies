@@ -1,19 +1,18 @@
-# Competency questions — SPARQL queries that the ontology should answer
-# Run with: arq --data generated/owl/*.ttl --data data/sample-instances.ttl --query queries/competency-questions.rq
-
-PREFIX example: <https://example.org/my-ontology/>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-
-# CQ1: List all persons
-SELECT ?person ?name
+# Default competency query: CQ1 (see queries/cq2–cq4-*.rq for the rest)
+PREFIX sdtop: <http://semanticdesk.top/ontology#>
+SELECT ?artifact ?realm ?realmName ?m
 WHERE {
-  ?person a example:Person ;
-          example:name ?name .
+  ?artifact a sdtop:Artifact .
+  ?m sdtop:manifestationOf ?artifact .
+  ?m sdtop:inRealm ?realm .
+  OPTIONAL { ?realm sdtop:realmName ?realmName . }
+  {
+    SELECT ?artifact
+    WHERE {
+      ?x sdtop:manifestationOf ?artifact .
+    }
+    GROUP BY ?artifact
+    HAVING ( COUNT(DISTINCT ?x) > 1 )
+  }
 }
-
-# CQ2: List all organizations (uncomment to run)
-# SELECT ?org ?name
-# WHERE {
-#   ?org a example:Organization ;
-#        example:name ?name .
-# }
+ORDER BY ?artifact ?realm

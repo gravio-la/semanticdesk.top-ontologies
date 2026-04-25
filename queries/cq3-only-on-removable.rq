@@ -1,0 +1,14 @@
+# CQ3 — Manifestations in a RemovableMedia realm with no other manifestation for the same Artifact (e.g. only on SD)
+PREFIX sdtop: <http://semanticdesk.top/ontology#>
+SELECT ?artifact ?m ?path ?realm
+WHERE {
+  ?m a sdtop:Manifestation .
+  ?m sdtop:manifestationOf ?artifact .
+  ?m sdtop:inRealm ?realm .
+  ?realm sdtop:realmType "RemovableMedia" .
+  ?m sdtop:filePath ?path .
+  FILTER NOT EXISTS {
+    ?other sdtop:manifestationOf ?artifact .
+    FILTER( ?other != ?m )
+  }
+}

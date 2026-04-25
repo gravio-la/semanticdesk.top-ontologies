@@ -1,0 +1,16 @@
+Creative Commons Attribution 4.0 International (CC-BY-4.0)
+
+The vocabulary published for the IRI
+  http://semanticdesk.top/ontology
+including generated Ontology, SHACL, and documentation derived from
+`src/*.yaml` in this repository, may be used under the terms of:
+
+  https://creativecommons.org/licenses/by/4.0/
+
+Attribution: semanticdesk.top / Semantic Desktop Ontologies
+Project context: see repository README and https://semanticdesk.top
+
+Schema sources in this repository are also licensed under the MIT License
+(see file LICENSE) where applicable; choose the license that fits your use
+case. When you only reuse the public vocabulary IRIs in your own data, CC-BY-4.0
+applies to those terms; when you fork or modify the LinkML sources, MIT applies.

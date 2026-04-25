@@ -1,0 +1,16 @@
+# CQ2 — Perceptual hash matches (same pHash value) but full SHA-256 differs (recompressed / export)
+PREFIX sdtop: <http://semanticdesk.top/ontology#>
+SELECT ?a1 ?a2 ?phash ?sha1 ?sha2
+WHERE {
+  ?h1 a sdtop:Hash ; sdtop:hashAlgorithm "pHash" ; sdtop:hashScope "Perceptual" ; sdtop:hashValue ?phash .
+  ?h2 a sdtop:Hash ; sdtop:hashAlgorithm "pHash" ; sdtop:hashScope "Perceptual" ; sdtop:hashValue ?phash .
+  FILTER( STR(?h1) < STR(?h2) )
+  ?a1 sdtop:hasHash ?h1 .
+  ?a2 sdtop:hasHash ?h2 .
+  FILTER( ?a1 != ?a2 )
+  ?hf1 a sdtop:Hash ; sdtop:hashAlgorithm "SHA256" ; sdtop:hashScope "Full" ; sdtop:hashValue ?sha1 .
+  ?hf2 a sdtop:Hash ; sdtop:hashAlgorithm "SHA256" ; sdtop:hashScope "Full" ; sdtop:hashValue ?sha2 .
+  ?a1 sdtop:hasHash ?hf1 .
+  ?a2 sdtop:hasHash ?hf2 .
+  FILTER( ?sha1 != ?sha2 )
+}
