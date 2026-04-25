@@ -44,6 +44,7 @@ document: generate
 		test -f $(OWL_FILE) || (echo "Missing $(OWL_FILE) (run: make generate; check gen-project OWL name under $(OUTDIR)/owl/)" >&2; exit 1); \
 		rm -f /tmp/semanticdesk-widoco-ontology.ttl; \
 		cp -f $(OWL_FILE) /tmp/semanticdesk-widoco-ontology.ttl; \
+		chmod a+r /tmp/semanticdesk-widoco-ontology.ttl; \
 		chmod a+rwx $(DOCSDIR); \
 		docker run --rm \
 			-v /tmp/semanticdesk-widoco-ontology.ttl:/data/input.owl:ro \

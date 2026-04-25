@@ -37,13 +37,16 @@ jobs:
       # Docker creates a *directory* at the source path if the file is missing, so
       # /data/input.owl becomes a directory and OWL-API throws "Is a directory".
       # Copy the ontology to a real temp file, then mount that file.
-      # Bind-mounted docs/ may be unwritable for user `widoco` in the image: chmod the dir.
+      # mktemp+cp often leaves mode 0600; the image runs as user `widoco` (not the runner
+      # UID) so the bind mount must be world-readable or Java gets Permission denied.
+      # Bind-mounted docs/ is chmod so `widoco` can write the HTML tree.
       - name: Generate Widoco documentation
         run: |
           set -ux
           test -f generated/owl/schema.owl.ttl
           ONT="$(mktemp /tmp/sd-ontology-XXXXXX.ttl)"
           cp -f generated/owl/schema.owl.ttl "$ONT"
+          chmod a+r "$ONT"
           mkdir -p docs
           chmod a+rwx docs
           set +e
