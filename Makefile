@@ -41,12 +41,19 @@ document: generate
 	elif command -v widoco >/dev/null 2>&1; then \
 		widoco -ontFile $(OWL_FILE) -outFolder $(DOCSDIR) -rewriteAll -webVowl -lang en; \
 	else \
+		test -f $(OWL_FILE) || (echo "Missing $(OWL_FILE) (run: make generate; check gen-project OWL name under $(OUTDIR)/owl/)" >&2; exit 1); \
+		rm -f /tmp/semanticdesk-widoco-ontology.ttl; \
+		cp -f $(OWL_FILE) /tmp/semanticdesk-widoco-ontology.ttl; \
+		chmod a+rwx $(DOCSDIR); \
 		docker run --rm \
-			-v "$$(pwd)/$(OWL_FILE):/data/input.owl:ro" \
+			-v /tmp/semanticdesk-widoco-ontology.ttl:/data/input.owl:ro \
 			-v "$$(pwd)/$(DOCSDIR):/data/docs" \
 			ghcr.io/dgarijo/widoco:$(WIDOCO_VERSION) \
 			-ontFile /data/input.owl -outFolder /data/docs \
 			-rewriteAll -webVowl -lang en; \
+		ec=$$?; \
+		rm -f /tmp/semanticdesk-widoco-ontology.ttl; \
+		exit $$ec; \
 	fi
 
 serve-docs: document

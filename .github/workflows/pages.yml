@@ -34,15 +34,29 @@ jobs:
           export PATH="$GITHUB_WORKSPACE/.venv/bin:$PATH"
           make generate
 
+      # Docker creates a *directory* at the source path if the file is missing, so
+      # /data/input.owl becomes a directory and OWL-API throws "Is a directory".
+      # Copy the ontology to a real temp file, then mount that file.
+      # Bind-mounted docs/ may be unwritable for user `widoco` in the image: chmod the dir.
       - name: Generate Widoco documentation
         run: |
+          set -ux
+          test -f generated/owl/schema.owl.ttl
+          ONT="$(mktemp /tmp/sd-ontology-XXXXXX.ttl)"
+          cp -f generated/owl/schema.owl.ttl "$ONT"
           mkdir -p docs
+          chmod a+rwx docs
+          set +e
           docker run --rm \
-            -v "${{ github.workspace }}/generated/owl/schema.owl.ttl:/data/input.owl:ro" \
+            -v "$ONT:/data/input.owl:ro" \
             -v "${{ github.workspace }}/docs:/data/docs" \
             ghcr.io/dgarijo/widoco:v1.4.25 \
             -ontFile /data/input.owl -outFolder /data/docs \
             -rewriteAll -webVowl -lang en
+          ec=$?
+          set -e
+          rm -f "$ONT"
+          exit "$ec"
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
