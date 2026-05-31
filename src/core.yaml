@@ -1,7 +1,7 @@
 # Core ingestion model — Artifact, Manifestation, Realm, Hash, ScanRun, ExtractionEvent.
 id: https://semanticdesk.top/ontology/core
 name: core
-version: 0.2.0
+version: 0.2.1
 
 license: https://creativecommons.org/licenses/by/4.0/
 
@@ -53,6 +53,7 @@ classes:
       - hasHash
       - hasManifestation
       - mostRecentExtraction
+      - previousExtraction
 
   Hash:
     class_uri: sdtop:Hash
@@ -79,6 +80,7 @@ classes:
       - manifestationOf
       - inRealm
       - filePath
+      - mimeType
       - accessTime
       - creationTime
       - modificationTime
@@ -148,12 +150,23 @@ slots:
   hasHash:
     range: Hash
     multivalued: true
+    inlined: true
   hasManifestation:
     range: Manifestation
     multivalued: true
+    inlined: true
   mostRecentExtraction:
     range: ExtractionEvent
+    inlined: true
     slot_uri: sdtop:mostRecentExtraction
+  previousExtraction:
+    description: |
+      Prior extraction events (e.g. after a SPARQL update renames the current
+      `mostRecentExtraction` link to preserve history).
+    range: ExtractionEvent
+    multivalued: true
+    inlined: true
+    slot_uri: sdtop:previousExtraction
 
   hashAlgorithm:
     range: HashAlgorithm
@@ -167,12 +180,18 @@ slots:
 
   manifestationOf:
     range: Artifact
+    inlined: true
   inRealm:
     range: Realm
+    inlined: true
   hasMountPoint:
     range: MountPoint
     multivalued: true
+    inlined: true
   filePath:
+    range: string
+  mimeType:
+    description: MIME type detected during Stage 1 scan (tree_magic / libmagic).
     range: string
   accessTime:
     range: datetime
@@ -230,14 +249,17 @@ slots:
     range: datetime
   scanRun:
     range: ScanRun
+    inlined: true
     slot_uri: sdtop:scanRun
   manifestation:
     description: The Manifestation observed during this extraction.
     range: Manifestation
+    inlined: true
     slot_uri: sdtop:manifestation
   artifact:
     description: The Artifact whose content was identified during this extraction.
     range: Artifact
+    inlined: true
     slot_uri: sdtop:artifact
   extractedBy:
     description: Name of the plugin or extractor that produced this record (e.g. exif, id3).

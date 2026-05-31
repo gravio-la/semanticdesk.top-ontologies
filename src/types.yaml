@@ -2,7 +2,7 @@
 # Imported by: metadata, core, access; umbrella schema re-imports.
 id: https://semanticdesk.top/ontology/types
 name: types
-version: 0.2.0
+version: 0.2.1
 
 license: https://creativecommons.org/licenses/by/4.0/
 

@@ -9,7 +9,7 @@ description: |
   AccessEvent / Context. See `src/core.yaml` for URI-minting conventions and the
   project README for the overall ingestion vision.
 license: https://creativecommons.org/licenses/by/4.0/
-version: 0.2.0
+version: 0.2.1
 
 default_prefix: sdtop
 default_range: string

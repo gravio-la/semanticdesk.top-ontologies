@@ -10,7 +10,7 @@ ENDPOINT ?= http://localhost:8890/sparql-graph-crud
 GRAPH_ONTO := https://semanticdesk.top/ontology/
 GRAPH_SHACL := https://semanticdesk.top/ontology/shacl
 
-.PHONY: generate validate deploy document serve-docs clean all
+.PHONY: generate generate-graviola validate deploy document serve-docs clean all
 
 # gen-project: OWL, JSON-LD, Shex, etc. under $(OUTDIR)/
 # gen-shacl: written to $(OUTDIR)/shacl/ (onto-generate from ontology-infra is optional)
@@ -19,6 +19,12 @@ generate:
 	gen-project -d $(OUTDIR) -X python -X sqlddl -X kubernetes -X excel -X graphql -X protobuf $(SCHEMA)
 	mkdir -p $(OUTDIR)/shacl
 	gen-shacl --non-closed $(SCHEMA) -f ttl > $(OUTDIR)/shacl/$$(basename $(SCHEMA) .yaml).shacl.ttl
+
+# Graviola JSON Schema: class references as #/definitions/$ref (requires inlined: true on LinkML slots).
+GRAVIOLA_JSON ?= $(OUTDIR)/jsonschema/schema.graviola.schema.json
+generate-graviola:
+	mkdir -p $(dir $(GRAVIOLA_JSON))
+	nix run .#generate-graviola -- $(SCHEMA) -o $(GRAVIOLA_JSON)
 
 validate: generate
 	./tests/validate.sh $(SCHEMA) data/sample-instances.ttl $(OUTDIR)

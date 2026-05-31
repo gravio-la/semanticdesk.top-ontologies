@@ -2,7 +2,7 @@
 # process identity, and inferred activity context.
 id: https://semanticdesk.top/ontology/access
 name: access
-version: 0.2.0
+version: 0.2.1
 
 license: https://creativecommons.org/licenses/by/4.0/
 
@@ -68,19 +68,23 @@ slots:
     range: integer
   processExecutable:
     range: Artifact
+    inlined: true
   accessTimestamp:
     range: datetime
   accessType:
     range: AccessType
   touched:
     range: Manifestation
+    inlined: true
     description: The Manifestation (path + realm) the kernel event refers to.
     slot_uri: sdtop:touched
   byProcess:
     range: Process
+    inlined: true
     slot_uri: sdtop:byProcess
   duringContext:
     range: Context
+    inlined: true
   contextName:
     range: string
   contextStartTime:

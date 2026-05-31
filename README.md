@@ -8,7 +8,7 @@ duplicates across filesystem boundaries.
 
 **Published vocabulary IRI:** `http://semanticdesk.top/ontology#` (prefix `sdtop`)  
 **Entity / instance IRI base:** `http://semanticdesk.top/entity#` (prefix `sdtopent`)  
-**Version (schema):** 0.2.0
+**Version (schema):** 0.2.1
 
 
 ## Layout
@@ -23,7 +23,8 @@ duplicates across filesystem boundaries.
 | `data/sample-instances.ttl` | Example data for SHACL validation |
 | `queries/competency-questions.rq` | Main CQ1 query (dedup) |
 | `queries/cq1-` … `cq4-*.rq` | Full competency set: cross-realm, perceptual, removable-only, access stream |
-| `generated/` | Produced by `make generate` (OWL, SHACL, JSON Schema) |
+| `generated/` | Produced by `make generate` (OWL, SHACL, LinkML JSON Schema) |
+| `generated/jsonschema/schema.graviola.schema.json` | Graviola JSON Schema (`make generate-graviola`) — class links as `$ref`, not IRI strings |
 | `docs/` | Self-contained HTML from `make document` (Widoco) |
 | `tests/validate.sh` | pyshacl: data + SHACL + ontology graph |
 
@@ -42,13 +43,20 @@ their URIs as first-class `slot_uri` for new slots—aligning with the overall v
 ## Build
 
 ```bash
-nix develop   # from gravio-la/linkml-ontology-development-template
+nix develop   # LinkML tooling + graviola-linkml (generate / side-schema on PATH)
 make all      # generate + SHACL-validate + Widoco HTML docs
+```
+
+Graviola JSON Schema (without entering the shell):
+
+```bash
+nix run .#generate-graviola -- src/schema.yaml -o generated/jsonschema/schema.graviola.schema.json
 ```
 
 | Target | Description |
 |--------|-------------|
 | `make generate` | `gen-project` / `gen-shacl` → `generated/owl/`, `shacl/`, etc. |
+| `make generate-graviola` | `nix run .#generate-graviola` → `generated/jsonschema/schema.graviola.schema.json` (for Graviola CRUD UI) |
 | `make validate` | pyshacl on `data/sample-instances.ttl` |
 | `make document` | Widoco → `docs/` (self-contained HTML, WebVOWL; uses `onto-document` or `widoco` from Nix, else Docker) |
 | `make serve-docs` | `make document` then `python3 -m http.server` on port 8080 — open `http://127.0.0.1:8080` (e.g. `index-en.html`) |

@@ -1,7 +1,7 @@
 # Media metadata mixins and geo coordinates.
 id: https://semanticdesk.top/ontology/metadata
 name: metadata
-version: 0.2.0
+version: 0.2.1
 
 license: https://creativecommons.org/licenses/by/4.0/
 
